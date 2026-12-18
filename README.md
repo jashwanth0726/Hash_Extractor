@@ -24,7 +24,7 @@ The extension isn't on the Chrome Web Store, so you load it manually.
 
 1. Clone or download this repository:
    ```bash
-   git clone https://github.com/<your-username>/hash-extractor.git
+   git clone https://github.com/jashwanth0726/hash-extractor.git
    ```
 2. Open Chrome and go to `chrome://extensions`.
 3. Turn on **Developer mode** (top-right toggle).
