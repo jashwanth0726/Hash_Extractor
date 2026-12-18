@@ -18,6 +18,7 @@ blog posts and reports.
 - **Copy or download** results: per group, all at once, or as a `.txt` file.
 
 ## Installation
+[⬇️ Download latest release](../../releases/latest)
 
 The extension isn't on the Chrome Web Store, so you load it manually.
 
