@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Hash Extractor</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3L8 21"/><path d="M16 3l-2 18"/></svg>
+      </span>
+      <div class="brand-text">
+        <h1>Hash Extractor</h1>
+        <span class="brand-sub">IOC scanner</span>
+      </div>
+    </div>
+    <button id="scan" class="btn-primary" type="button" aria-label="Scan page">
+      <svg class="icon scan-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+      <span class="spinner" aria-hidden="true"></span>
+      <span class="btn-label">Scan page</span>
+    </button>
+  </header>
+
+  <div class="topbar">
+    <p id="status" class="status" data-state="idle" role="status">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span class="status-text">Press Scan to search this page for hashes and external links.</span>
+    </p>
+
+    <nav id="tabs" role="tablist" aria-label="Result views" data-view="hashes" hidden>
+      <button class="tab active" type="button" role="tab" id="tab-hashes" data-view="hashes" aria-controls="hashes" aria-selected="true" tabindex="0">Hashes <span class="count" id="total">0</span></button>
+      <button class="tab" type="button" role="tab" id="tab-links" data-view="links" aria-controls="links" aria-selected="false" tabindex="-1">External links <span class="count" id="link-total">0</span></button>
+    </nav>
+
+    <div class="filter-row" id="filter-row" hidden>
+      <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input id="filter" type="search" autocomplete="off" spellcheck="false" placeholder="Filter hashes..." aria-label="Filter results">
+      <button id="filter-clear" class="icon-btn clear-btn" type="button" aria-label="Clear filter" title="Clear filter" hidden>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <main class="content">
+    <section id="idle" class="empty-state">
+      <span class="empty-icon" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
+      </span>
+      <p class="empty-title">Ready to scan</p>
+      <p class="muted">Use Scan page to collect MD5, SHA1 and SHA256 hashes and external links from the active tab.</p>
+    </section>
+
+    <section id="hashes" role="tabpanel" aria-labelledby="tab-hashes" hidden>
+      <div class="toolbar">
+        <button id="copy-all" class="tool-btn" type="button" title="Copy all hashes">
+          <svg class="icon i-base" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span>Copy all</span>
+        </button>
+        <button id="download" class="tool-btn" type="button" title="Download hashes as a .txt file">
+          <svg class="icon i-base" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          <svg class="icon i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span>Download .txt</span>
+        </button>
+      </div>
+
+      <div id="hash-groups">
+        <article class="group" data-type="MD5">
+          <div class="group-head">
+            <h3 class="group-title">
+              <button class="group-toggle" type="button" data-collapse="MD5" aria-expanded="true" aria-controls="list-MD5" title="Show or hide MD5 hashes">
+                <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                <span class="type-badge">MD5</span>
+                <span class="count" id="count-MD5">0</span>
+              </button>
+            </h3>
+            <button class="icon-btn copy" type="button" data-type="MD5" aria-label="Copy MD5 hashes" title="Copy MD5 hashes">
+              <svg class="icon i-base" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="icon i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            </button>
+          </div>
+          <ul id="list-MD5"></ul>
+        </article>
+
+        <article class="group" data-type="SHA1">
+          <div class="group-head">
+            <h3 class="group-title">
+              <button class="group-toggle" type="button" data-collapse="SHA1" aria-expanded="true" aria-controls="list-SHA1" title="Show or hide SHA1 hashes">
+                <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                <span class="type-badge">SHA1</span>
+                <span class="count" id="count-SHA1">0</span>
+              </button>
+            </h3>
+            <button class="icon-btn copy" type="button" data-type="SHA1" aria-label="Copy SHA1 hashes" title="Copy SHA1 hashes">
+              <svg class="icon i-base" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="icon i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            </button>
+          </div>
+          <ul id="list-SHA1"></ul>
+        </article>
+
+        <article class="group" data-type="SHA256">
+          <div class="group-head">
+            <h3 class="group-title">
+              <button class="group-toggle" type="button" data-collapse="SHA256" aria-expanded="true" aria-controls="list-SHA256" title="Show or hide SHA256 hashes">
+                <svg class="icon chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+                <span class="type-badge">SHA256</span>
+                <span class="count" id="count-SHA256">0</span>
+              </button>
+            </h3>
+            <button class="icon-btn copy" type="button" data-type="SHA256" aria-label="Copy SHA256 hashes" title="Copy SHA256 hashes">
+              <svg class="icon i-base" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="icon i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+            </button>
+          </div>
+          <ul id="list-SHA256"></ul>
+        </article>
+      </div>
+
+      <div id="hashes-empty" class="empty-state" hidden>
+        <span class="empty-icon" aria-hidden="true">
+          <svg class="icon" viewBox="0 0 24 24"><path d="M4 9h16"/><path d="M4 15h16"/><path d="M10 3L8 21"/><path d="M16 3l-2 18"/></svg>
+        </span>
+        <p class="empty-title">No hashes found</p>
+        <p class="muted">This page has no MD5, SHA1 or SHA256 hashes. Check External links for other indicators.</p>
+      </div>
+    </section>
+
+    <section id="links" role="tabpanel" aria-labelledby="tab-links" hidden>
+      <div class="toolbar">
+        <button id="copy-links" class="tool-btn" type="button" title="Copy all external links">
+          <svg class="icon i-base" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <svg class="icon i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span>Copy all links</span>
+        </button>
+        <button id="download-links" class="tool-btn" type="button" title="Download links as a .txt file">
+          <svg class="icon i-base" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+          <svg class="icon i-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+          <span>Download .txt</span>
+        </button>
+      </div>
+      <div id="link-groups"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" data-kind="ok" hidden>
+    <span class="toast-icon" aria-hidden="true"></span>
+    <span class="toast-text"></span>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
